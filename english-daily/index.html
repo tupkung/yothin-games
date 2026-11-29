@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz อังกฤษประจำวัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;
+--ink:#1a1c1e;--muted:#5b6167;--line:#dfe3e8;--bg:#fbfbfa;--card:#fff;--soft:#f4f6f8;
+--accent:#1f6feb;--accent-bg:#eaf2ff;--on-accent:#fff;--ok:#136c39;--ok-bg:#e8f6ee;
+--bad:#b3261e;--bad-bg:#fdecea;--vio:#6b46e0;--vio-bg:#efeaff;--warn:#b25000;--warn-bg:#fff4e8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ink:#e6e8ea;--muted:#9aa2ab;--line:#333a42;--bg:#16181b;--card:#1e2126;--soft:#262a30;
+--accent:#69a4ff;--accent-bg:#1a2740;--on-accent:#0d1420;--ok:#6fd39a;--ok-bg:#13301f;
+--bad:#ff8a80;--bad-bg:#3a1a17;--vio:#a68cff;--vio-bg:#2a2140;--warn:#f0a163;--warn-bg:#33240f}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Sarabun","Noto Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+font-size:17px;line-height:1.7;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:680px;margin:0 auto;padding:22px 16px calc(60px + env(safe-area-inset-bottom))}
+h1{font-size:1.4rem;margin:0 0 4px;line-height:1.35}
+h2{font-size:1.05rem;margin:18px 0 8px;color:var(--muted)}
+.sub{color:var(--muted);font-size:.92rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.hidden{display:none !important}
+button{font-family:inherit;font-size:1rem;cursor:pointer}
+.big{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:1.05rem;margin-top:8px}
+.ghost{display:block;width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card);color:var(--ink);margin-top:8px}
+.today{border:2px solid var(--accent);background:var(--accent-bg)}
+.today .d{font-size:1.15rem;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.day{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 6px;text-align:center;line-height:1.35}
+.day small{display:block;color:var(--muted);font-size:.75rem}
+.day .s{display:block;font-weight:700;color:var(--ok);font-size:.85rem}
+.day.lock{opacity:.45}
+.day.cur{border:2px solid var(--accent)}
+.word{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:8px 0}
+.word:last-child{border-bottom:0}
+.word b{font-size:1.1rem;min-width:6.5em}
+.word .pos{color:var(--muted);font-size:.8rem}
+.word .ex{display:block;color:var(--muted);font-size:.9rem}
+.hud{display:flex;gap:8px;margin-bottom:10px}
+.pill{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:6px 4px;text-align:center;line-height:1.3}
+.pill .n{font-size:1.15rem;font-weight:700;font-family:"IBM Plex Mono",monospace}
+.pill .l{font-size:.72rem;color:var(--muted)}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.part{display:inline-block;font-size:.82rem;font-weight:700;border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.p-vocab{background:var(--vio-bg);color:var(--vio)}
+.p-read{background:var(--accent-bg);color:var(--accent)}
+.p-grammar{background:var(--warn-bg);color:var(--warn)}
+.psg{background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:.98rem;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;max-height:46vh;overflow-y:auto}
+.psg .t{font-weight:700;display:block;margin-bottom:4px}
+.q{font-size:1.08rem;font-weight:600;margin:4px 0 12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.q u{text-decoration:none;border-bottom:2px solid var(--vio);padding-bottom:1px}
+.q u b{color:var(--vio);font-size:.72em;margin-right:2px;vertical-align:super}
+.ch{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);
+border-radius:12px;padding:10px 14px;margin-bottom:8px;line-height:1.55}
+.ch .k{display:inline-block;min-width:1.6em;font-weight:700;color:var(--muted)}
+.ch.ok{border-color:var(--ok);background:var(--ok-bg)}
+.ch.bad{border-color:var(--bad);background:var(--bad-bg)}
+.ch:disabled{cursor:default}
+.why{border-radius:12px;padding:10px 14px;margin:6px 0 10px;white-space:pre-wrap;font-size:.95rem;line-height:1.65}
+.why.ok{background:var(--ok-bg);border:1px solid var(--ok)}
+.why.bad{background:var(--bad-bg);border:1px solid var(--bad)}
+.why b{display:block}
+.score{font-size:2.6rem;font-weight:700;text-align:center;font-family:"IBM Plex Mono",monospace;line-height:1.2}
+.cheer{text-align:center;font-size:1.1rem;margin:4px 0 12px}
+.rows{display:flex;gap:8px;margin-bottom:12px}
+.miss{border-bottom:1px solid var(--line);padding:8px 0;font-size:.95rem}
+.miss:last-child{border-bottom:0}
+.miss .a{color:var(--ok);font-weight:700}
+.note{color:var(--muted);font-size:.88rem;text-align:center;margin-top:10px}
+.snap{background:var(--warn-bg);border:1px solid var(--warn);border-radius:12px;padding:10px 14px;text-align:center;font-weight:700;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- หน้าแรก -->
+<section id="home">
+  <h1>📚 Quiz อังกฤษประจำวัน</h1>
+  <p class="sub">วันละ 12 ข้อ · ประมาณ 15 นาที<br>คำศัพท์ 5 · อ่านบทความ 4 · ไวยากรณ์ 3</p>
+  <div id="todayBox"></div>
+  <h2>ทุกวันในเดือนธันวาคม</h2>
+  <div class="days" id="dayList"></div>
+  <p class="note">ทำวันไหนแล้ว จะมีคะแนนรอบแรกขึ้นใต้วันที่</p>
+</section>
+
+<!-- คำศัพท์ประจำวัน -->
+<section id="words" class="hidden">
+  <h1 id="wTitle"></h1>
+  <p class="sub">อ่านคำศัพท์ 6 คำนี้ก่อน 1–2 นาที<br>แล้วกดเริ่ม quiz</p>
+  <div class="card" id="wList"></div>
+  <button class="big" id="startBtn">เริ่ม quiz ▶</button>
+  <button class="ghost" data-home>← กลับหน้าแรก</button>
+</section>
+
+<!-- ทำข้อสอบ -->
+<section id="quiz" class="hidden">
+  <div class="hud">
+    <div class="pill"><div class="n" id="hNo">1/12</div><div class="l">ข้อ</div></div>
+    <div class="pill"><div class="n" id="hOk">0</div><div class="l">ถูก</div></div>
+    <div class="pill"><div class="n" id="hTime">0:00</div><div class="l">เวลา</div></div>
+  </div>
+  <div class="bar"><i id="hBar"></i></div>
+  <span class="part" id="qPart"></span>
+  <div class="psg hidden" id="qPsg"></div>
+  <div class="q" id="qText"></div>
+  <div id="qChoices"></div>
+  <div id="qWhy"></div>
+  <button class="big hidden" id="nextBtn">ข้อต่อไป ▶</button>
+</section>
+
+<!-- ผลลัพธ์ -->
+<section id="result" class="hidden">
+  <h1 id="rTitle"></h1>
+  <div class="card">
+    <div class="score" id="rScore"></div>
+    <div class="cheer" id="rCheer"></div>
+    <div class="rows">
+      <div class="pill"><div class="n" id="rV"></div><div class="l">คำศัพท์</div></div>
+      <div class="pill"><div class="n" id="rR"></div><div class="l">อ่านบทความ</div></div>
+      <div class="pill"><div class="n" id="rG"></div><div class="l">ไวยากรณ์</div></div>
+    </div>
+    <div class="pill"><div class="n" id="rTime"></div><div class="l">เวลาที่ใช้</div></div>
+  </div>
+  <div class="snap" id="rSnap">📸 ถ่ายรูปหน้านี้ ส่งเข้ากลุ่ม Telegram ให้พี่ดูนะ</div>
+  <div class="card hidden" id="rMissBox"><h2 style="margin-top:0">ข้อที่ยังพลาด — ดูคำตอบที่ถูก</h2><div id="rMiss"></div></div>
+  <button class="big hidden" id="retryBtn">🔁 ฝึกข้อที่พลาดอีกรอบ</button>
+  <button class="ghost" data-home>← กลับหน้าแรก</button>
+</section>
+
+</div>
+<script>
+const DAYS = {};
+// day: 2026-12-01
+DAYS['2026-12-01'] = {
+  theme: "ผึ้งตัวเล็กผู้ช่วยโลก",
+  words: [
+    { w: "protect", pos: "v.", th: "ปกป้อง", ex: "Sunglasses protect your eyes from strong light." },
+    { w: "essential", pos: "adj.", th: "จำเป็นมาก ขาดไม่ได้", ex: "A passport is essential when you travel to another country." },
+    { w: "provide", pos: "v.", th: "จัดหาให้ มอบให้", ex: "Our school provides free lunch for every student." },
+    { w: "collect", pos: "v.", th: "เก็บ รวบรวม สะสม", ex: "Grandpa collects old coins from different countries." },
+    { w: "disappear", pos: "v.", th: "หายไป", ex: "The cat disappeared under the bed." },
+    { w: "benefit", pos: "n./v.", th: "ประโยชน์ / ได้ประโยชน์", ex: "Swimming has many benefits for your body." }
+  ],
+  passage: {
+    title: "Busy Little Workers",
+    text: "Bees are small, but they are essential to our planet. Every day, they fly from flower to flower to collect nectar, a sweet liquid that they turn into honey. As they move between flowers, they also carry pollen, and this helps plants make fruits and seeds.\nMany foods we eat, such as apples, melons and almonds, benefit from the work of bees. Bees also provide honey and wax for people. In Thailand, some fruit farmers keep small stingless bees near their orchards because the bees help more fruit to grow.\nSadly, bees are disappearing in many parts of the world. Farm chemicals can poison them, and cities have fewer wild flowers for them to visit. We can help to protect bees by planting flowers, not using bug sprays in our gardens and leaving a small dish of water outside for thirsty bees."
+  },
+  items: [
+    // ---------- vocab ----------
+    { part: "vocab", lv: "e", ep: null,
+      q: "Fresh air and sunlight are ___ for plants. Without them, plants cannot grow.",
+      ch: ["essential", "dangerous", "useless", "impossible"],
+      why: [
+        "โจทย์ถามว่า อากาศกับแสงแดดเป็นอย่างไรกับต้นไม้\nประโยคหลังบอกว่า ถ้าไม่มี ต้นไม้โตไม่ได้\nแปลว่า ขาดไม่ได้ = essential",
+        "dangerous = อันตราย\nแต่ประโยคหลังบอกว่าต้นไม้ต้องใช้ จึงไม่ใช่อันตราย",
+        "useless = ไม่มีประโยชน์\nตรงข้ามกับเรื่อง เพราะขาดแล้วต้นไม้โตไม่ได้",
+        "impossible = เป็นไปไม่ได้\nเอามาใส่แล้วประโยคไม่มีความหมาย"
+      ] },
+    { part: "vocab", lv: "e", ep: null,
+      q: "My little brother likes to ___ seashells at the beach and keep them in a glass jar.",
+      ch: ["collect", "correct", "connect", "control"],
+      why: [
+        "โจทย์ถามว่า น้องชายทำอะไรกับเปลือกหอย\nเก็บใส่โหลไว้ = เก็บสะสม (collect)",
+        "correct = แก้ให้ถูก\nหน้าตาคล้าย collect แต่เปลือกหอยแก้ให้ถูกไม่ได้",
+        "connect = เชื่อมต่อ\nใช้กับสายไฟ อินเทอร์เน็ต ไม่ใช่เปลือกหอย",
+        "control = ควบคุม\nเปลือกหอยไม่ได้ขยับเอง จึงไม่ต้องควบคุม"
+      ] },
+    { part: "vocab", lv: "m", ep: null,
+      q: "Our village started a project for the ___ of the old trees near the river.",
+      ch: ["protection", "protect", "protective", "protected"],
+      why: [
+        "โจทย์ถามรูปคำ (word form)\nหลัง the และหน้า of ต้องเป็นคำนาม (noun)\nprotect + -ion = protection (การปกป้อง)",
+        "protect เป็นคำกริยา (verb)\nวางหลัง the ไม่ได้",
+        "protective เป็นคำคุณศัพท์ (adjective) = ที่ช่วยปกป้อง\nต้องมีคำนามตามหลัง เช่น protective glasses",
+        "protected = ถูกปกป้อง (รูป -ed)\nไม่ใช่คำนาม วางหลัง the แบบนี้ไม่ได้"
+      ] },
+    { part: "vocab", lv: "m", ep: null,
+      q: "The rabbit seemed to disappear into the tall grass.\n\nThe OPPOSITE of \"disappear\" is",
+      ch: ["appear", "vanish", "disagree", "display"],
+      why: [
+        "โจทย์ถามคำตรงข้าม (OPPOSITE)\ndisappear = หายไป\nตัด dis- ออก ได้ appear = ปรากฏขึ้น โผล่มา",
+        "vanish = หายไป\nความหมายเหมือน disappear ไม่ใช่ตรงข้าม",
+        "disagree = ไม่เห็นด้วย\nขึ้นต้น dis- เหมือนกัน แต่คนละเรื่อง",
+        "display = จัดแสดง\nหน้าตาคล้าย แต่ไม่ได้แปลว่าโผล่มา"
+      ] },
+    { part: "vocab", lv: "h", ep: null,
+      q: "The hotel ___ its guests with clean towels and soap every day.",
+      ch: ["provides", "gives", "offers", "shows"],
+      why: [
+        "โจทย์ถามคำที่ไปกับ with\nแบบที่ถูกคือ provide คน with ของ\n= จัดหาของให้ใคร",
+        "give ใช้แบบ give คน ของ ไม่มี with\nถ้าใช้ต้องเป็น gives its guests clean towels",
+        "offer ใช้แบบ offer คน ของ ไม่มี with\nใส่ with แล้วผิด",
+        "show = ให้ดู\nไม่ได้แปลว่าจัดหาให้ และไม่ใช้กับ with แบบนี้"
+      ] },
+    // ---------- read ----------
+    { part: "read", lv: "e", ep: "reading-word-match-trap",
+      q: "What is the passage mainly about?",
+      ch: ["why bees are important and how we can help them", "how farmers in Thailand make honey", "why people should stop eating apples", "how to make bug sprays at home"],
+      why: [
+        "โจทย์ถามใจความหลัก (main idea)\nย่อหน้า 1–2 บอกว่าผึ้งสำคัญ\nย่อหน้า 3 บอกวิธีช่วยผึ้ง\nข้อนี้ครอบคลุมทั้งเรื่อง",
+        "เรื่องพูดถึงชาวสวนไทยแค่ประโยคเดียว\nและเขาเลี้ยงผึ้งเพื่อให้ผลไม้ออกเยอะ ไม่ใช่ทำน้ำผึ้ง",
+        "apples เป็นแค่ตัวอย่างอาหาร\nเรื่องไม่ได้บอกให้เลิกกิน",
+        "มีคำ bug sprays ในเรื่อง\nแต่เรื่องบอกว่าไม่ควรใช้ ไม่ได้สอนทำ"
+      ] },
+    { part: "read", lv: "m", ep: "reading-word-match-trap",
+      q: "According to the passage, why do some Thai fruit farmers keep stingless bees?",
+      ch: ["The bees help their trees produce more fruit.", "The bees keep other insects away from the orchards.", "Stingless bees make the fruit taste sweeter.", "The farmers want to sell the bees in the city."],
+      why: [
+        "โจทย์ถามเหตุผล (why)\nเรื่องบอก because the bees help more fruit to grow\nแปลว่า ผึ้งช่วยให้ผลไม้ออกเยอะขึ้น",
+        "ยกคำ keep กับ orchards มาจากเรื่อง\nแต่เรื่องไม่ได้บอกว่าผึ้งไล่แมลงอื่น",
+        "เรื่องไม่ได้พูดว่าผลไม้หวานขึ้น\nคำว่า sweet ในเรื่องพูดถึงน้ำหวาน (nectar)",
+        "เรื่องไม่ได้พูดถึงการขายผึ้งเลย"
+      ] },
+    { part: "read", lv: "m", ep: "not-incorrect-scan",
+      q: "Which is NOT mentioned as a way to help bees?",
+      ch: ["buying more honey from the shops", "planting flowers", "not using bug sprays in the garden", "putting out water for the bees"],
+      why: [
+        "โจทย์ถามข้อที่ไม่ได้พูดถึง (NOT)\nเรื่องบอกวิธีช่วยผึ้ง 3 อย่าง\nปลูกดอกไม้ ไม่ใช้ยาฆ่าแมลง วางน้ำไว้\nการซื้อน้ำผึ้งไม่มีในเรื่อง จึงตอบข้อนี้",
+        "มีในเรื่อง (planting flowers)\nเป็นวิธีช่วยผึ้งจริง จึงไม่ใช่คำตอบ",
+        "มีในเรื่อง (not using bug sprays)\nเป็นวิธีช่วยผึ้งจริง จึงไม่ใช่คำตอบ",
+        "มีในเรื่อง (a small dish of water)\nเป็นวิธีช่วยผึ้งจริง จึงไม่ใช่คำตอบ"
+      ] },
+    { part: "read", lv: "h", ep: "reading-word-match-trap",
+      q: "In \"they also carry pollen, and this helps plants make fruits and seeds\", the word \"this\" refers to",
+      ch: ["bees carrying pollen between flowers", "bees turning nectar into honey", "farmers planting more flowers", "plants making fruits and seeds"],
+      why: [
+        "โจทย์ถามว่า this หมายถึงอะไร\nดูข้างหน้า this ทันที: they also carry pollen\nการที่ผึ้งพาเกสรไป ช่วยให้ต้นไม้ออกผล",
+        "การทำน้ำผึ้งอยู่ในประโยคก่อนหน้า\nการทำน้ำผึ้งไม่ได้ช่วยต้นไม้ออกผล",
+        "ชาวสวนไม่ได้อยู่ในประโยคนี้เลย",
+        "fruits and seeds คือสิ่งที่ this ช่วยให้เกิด\nไม่ใช่ตัว this เอง"
+      ] },
+    // ---------- grammar ----------
+    { part: "grammar", lv: "m", ep: "subject-verb-with-phrase",
+      q: "These days, the number of wild bees in many countries ___ getting smaller.",
+      ch: ["is", "are", "were", "be"],
+      why: [
+        "โจทย์ถามกริยาให้ตรงกับประธาน\nปิดวลี of wild bees in many countries ไว้ก่อน\nประธานจริงคือ the number (จำนวน) = 1 อย่าง\nจึงใช้ is",
+        "are ใช้กับประธานหลายอย่าง\nน้องอาจดูคำว่า bees หรือ countries ที่อยู่ใกล้\nแต่ประธานจริงคือ the number",
+        "were เป็นอดีต\nแต่ These days = ช่วงนี้ ต้องใช้ปัจจุบัน",
+        "be ต้องเปลี่ยนรูปเป็น is / am / are ก่อน\nวางเฉย ๆ แบบนี้ไม่ได้"
+      ] },
+    { part: "grammar", lv: "e", ep: null,
+      q: "___ bees can sting, most of them only sting when they feel in danger.",
+      ch: ["Although", "Because", "Despite", "So"],
+      why: [
+        "โจทย์ถามคำเชื่อม\nส่วนแรก: ผึ้งต่อยได้\nส่วนหลัง: แต่ส่วนใหญ่ต่อยเฉพาะตอนรู้สึกถูกคุกคาม\nสองส่วนขัดกัน จึงใช้ Although (ถึงแม้ว่า)",
+        "Because = เพราะว่า\nแต่การต่อยได้ไม่ใช่เหตุผลของส่วนหลัง",
+        "Despite แปลว่าถึงแม้เหมือนกัน\nแต่ต้องตามด้วยคำนาม เช่น Despite the rain\nตามด้วยประโยค bees can sting ไม่ได้",
+        "So = ดังนั้น\nไม่ใช้ขึ้นต้นแบบนี้ และความหมายไม่ใช่ผลกัน"
+      ] },
+    { part: "grammar", lv: "e", ep: "adjective-for-adverb",
+      q: "Beekeepers open the box ___ so the bees do not get angry.",
+      ch: ["carefully", "careful", "care", "carefulness"],
+      why: [
+        "โจทย์ถามคำที่ขยายกริยา open\nเปิดอย่างไร = อย่างระมัดระวัง\nคำที่ขยายกริยาต้องลงท้าย -ly = carefully",
+        "careful เป็นคำคุณศัพท์ (adjective)\nใช้ขยายคน เช่น a careful man\nขยายกริยา open ไม่ได้",
+        "care เป็นคำนามหรือกริยา\nวางหลัง the box แบบนี้ไม่ได้",
+        "carefulness เป็นคำนาม = ความระมัดระวัง\nขยายกริยาไม่ได้"
+      ] }
+  ]
+};
+
+// day: 2026-12-02
+DAYS['2026-12-02'] = {
+  theme: "อีเมลชวนไปค่ายวิทยาศาสตร์เขาใหญ่",
+  words: [
+    { w: "prepare", pos: "v.", th: "เตรียม", ex: "Mum is preparing dinner in the kitchen." },
+    { w: "available", pos: "adj.", th: "มีให้ใช้ มีให้ซื้อ ว่าง", ex: "Tickets for the concert are available online." },
+    { w: "allow", pos: "v.", th: "อนุญาต", ex: "My parents allow me to watch TV after I finish my homework." },
+    { w: "include", pos: "v.", th: "รวมถึง รวมอยู่ด้วย", ex: "The set meal includes rice, soup and fruit." },
+    { w: "remind", pos: "v.", th: "เตือนให้นึกถึง", ex: "Please remind me to call Grandma tonight." },
+    { w: "borrow", pos: "v.", th: "ยืม (เอาของคนอื่นมาใช้)", ex: "I borrowed three books from the library." }
+  ],
+  passage: {
+    title: "Science Camp at Khao Yai",
+    text: "To: All Grade 6 students\nFrom: Mr. Tanawat (Science Club)\nSubject: Science Camp at Khao Yai\nDear students,\nOur two-day Science Camp at Khao Yai National Park will take place on 18–19 December. Khao Yai was the first national park in Thailand, and wild elephants, gibbons and hornbills live in its forests.\nThe trip costs 900 baht. This price includes the bus, all meals and a tent for every two students. There are only 40 places available, so please hand in your form at the science room by Friday, 11 December.\nTo prepare for the trip, pack long trousers, comfortable shoes and a raincoat. Students are not allowed to carry snacks on the forest trails, because the smell can attract monkeys. If you do not have binoculars, you can borrow a pair from the club.\nI will send one more email to remind you about the meeting time.\nMr. Tanawat"
+  },
+  items: [
+    // ---------- vocab ----------
+    { part: "vocab", lv: "e", ep: null,
+      q: "Can I ___ your ruler for a minute? I will give it back after class.",
+      ch: ["borrow", "lend", "sell", "pay"],
+      why: [
+        "โจทย์ถามว่า เราขอใช้ไม้บรรทัดของเพื่อนแล้วจะคืน\nเอาของคนอื่นมาใช้แล้วคืน = ยืม (borrow)",
+        "lend = ให้คนอื่นยืม (เราเป็นเจ้าของ)\nCan I lend your ruler? จึงผิด\nถ้าจะใช้ lend ต้องเป็น Can you lend me your ruler?",
+        "sell = ขาย\nขายแล้วไม่ต้องคืน ขัดกับประโยคหลัง",
+        "pay = จ่ายเงิน\npay your ruler ไม่มีความหมาย"
+      ] },
+    { part: "vocab", lv: "e", ep: null,
+      q: "Sorry, the blue shirt is not ___ in your size. We only have it in red.",
+      ch: ["available", "comfortable", "valuable", "expensive"],
+      why: [
+        "โจทย์ถามว่า เสื้อสีฟ้าไซซ์นี้เป็นอย่างไร\nประโยคหลัง: มีแต่สีแดง\nแปลว่า สีฟ้าไม่มีขาย = not available",
+        "comfortable = ใส่สบาย\nไม่เกี่ยวกับการที่ร้านมีแต่สีแดง",
+        "valuable = มีค่า\nไม่เกี่ยวกับไซซ์หรือของหมด",
+        "expensive = แพง\nประโยคหลังพูดเรื่องสี ไม่ได้พูดเรื่องราคา"
+      ] },
+    { part: "vocab", lv: "m", ep: null,
+      q: "Mum always ___ me to take my water bottle to school.",
+      ch: ["reminds", "remembers", "remains", "repeats"],
+      why: [
+        "โจทย์ถามว่า แม่ทำอะไรให้เรา\nแม่ช่วยเตือนให้เรานึกได้ = remind คน to ทำอะไร\nแม่ = she จึงเติม s เป็น reminds",
+        "remember = จำได้ (คนจำเอง)\nremembers me to take ไม่ถูก\nคนไทยสับสนคู่นี้บ่อย",
+        "remains = ยังคงอยู่\nหน้าตาคล้าย แต่คนละความหมาย",
+        "repeat = พูดซ้ำ ทำซ้ำ\nใช้แบบ repeats me to take ไม่ได้"
+      ] },
+    { part: "vocab", lv: "h", ep: null,
+      q: "Children under 12 are not ___ to swim in the deep pool without an adult.",
+      ch: ["allowed", "let", "agreed", "accepted"],
+      why: [
+        "โจทย์ถามว่า เด็กต่ำกว่า 12 ปีถูกห้ามอะไร\nare not allowed to + กริยา = ไม่ได้รับอนุญาตให้ทำ",
+        "let แปลว่าอนุญาตเหมือนกัน\nแต่ใช้แบบ let คน + กริยา (ไม่มี to)\nare not let to swim จึงผิด",
+        "agree = เห็นด้วย ตกลง\nare not agreed to swim ไม่มีความหมาย",
+        "accept = ยอมรับ\nใช้กับการรับเข้าโรงเรียน ไม่ใช่การอนุญาตให้ว่ายน้ำ"
+      ] },
+    { part: "vocab", lv: "m", ep: null,
+      q: "Good ___ is the secret to doing well in a test.",
+      ch: ["preparation", "prepare", "prepared", "prepares"],
+      why: [
+        "โจทย์ถามรูปคำ (word form)\nหลัง Good ต้องเป็นคำนาม (noun) เป็นประธานของ is\nprepare + -ation = preparation (การเตรียมตัว)",
+        "prepare เป็นคำกริยา\nเป็นประธานหลัง Good ไม่ได้",
+        "prepared = ที่เตรียมไว้แล้ว\nต้องมีคำนามตามหลัง เช่น prepared food",
+        "prepares เป็นกริยาเติม s\nเป็นประธานไม่ได้"
+      ] },
+    // ---------- read ----------
+    { part: "read", lv: "e", ep: "reading-word-match-trap",
+      q: "Why did Mr. Tanawat write this email?",
+      ch: ["to give students information about a science camp", "to tell students about the animals of Khao Yai", "to ask students to buy binoculars", "to warn students that monkeys are dangerous"],
+      why: [
+        "โจทย์ถามว่า อีเมลนี้เขียนมาเพื่ออะไร (purpose)\nทั้งฉบับบอกวันไป ราคา ของที่ต้องเตรียม\nจึงเป็นการให้ข้อมูลค่าย",
+        "เรื่องสัตว์มีแค่ประโยคเดียว\nเป็นรายละเอียด ไม่ใช่จุดประสงค์หลัก",
+        "มีคำ binoculars ในเรื่อง\nแต่เรื่องบอกว่ายืมจากชมรมได้ ไม่ได้ให้ซื้อ",
+        "ลิงอยู่ในประโยคเดียว เป็นเหตุผลของกฎเรื่องขนม\nไม่ใช่จุดประสงค์ของทั้งอีเมล"
+      ] },
+    { part: "read", lv: "e", ep: "reading-word-match-trap",
+      q: "How much does each student pay for the camp?",
+      ch: ["900 baht", "450 baht", "1,800 baht", "40 baht"],
+      why: [
+        "โจทย์ถามว่า นักเรียน 1 คนจ่ายเท่าไร\nเรื่องบอก The trip costs 900 baht\nตอบ 900 บาท",
+        "ถ้าได้ 450 บาท = น้องเอา 900 หาร 2\nแต่ที่บอกว่า 2 คนคือการนอนเต็นท์ ไม่ใช่การแบ่งเงิน",
+        "ถ้าได้ 1,800 บาท = น้องเอา 900 คูณ 2 วัน\nแต่ 900 บาทคือราคาทั้งทริปแล้ว",
+        "40 คือจำนวนที่นั่งที่รับได้\nไม่ใช่ราคา"
+      ] },
+    { part: "read", lv: "m", ep: "not-incorrect-scan",
+      q: "Which statement is INCORRECT?",
+      ch: ["Each student will sleep in a tent alone.", "Students must hand in their form by 11 December.", "Wild elephants live in Khao Yai.", "Students without binoculars can borrow them from the club."],
+      why: [
+        "โจทย์ถามข้อที่ผิด (INCORRECT)\nเรื่องบอก a tent for every two students\n= นอนเต็นท์ละ 2 คน ไม่ใช่นอนคนเดียว\nข้อนี้ผิด จึงตอบข้อนี้",
+        "ถูกตามเรื่อง (by Friday, 11 December)\nจึงไม่ใช่คำตอบ",
+        "ถูกตามเรื่อง (wild elephants … live in its forests)\nจึงไม่ใช่คำตอบ",
+        "ถูกตามเรื่อง (borrow a pair from the club)\nจึงไม่ใช่คำตอบ"
+      ] },
+    { part: "read", lv: "m", ep: null,
+      q: "In \"the smell can attract monkeys\", the word \"attract\" is closest in meaning to",
+      ch: ["make something come closer", "make something run away", "make something angry", "make something sleepy"],
+      why: [
+        "โจทย์ถามความหมายของ attract\nกลิ่นขนมทำให้ลิงเข้ามาใกล้\nattract = ดึงดูด ทำให้เข้ามาหา",
+        "ตรงข้าม\nถ้ากลิ่นทำให้ลิงหนีไป ก็ไม่ต้องห้ามเอาขนมไป",
+        "เรื่องไม่ได้พูดว่าลิงโกรธ",
+        "เรื่องไม่ได้พูดว่าลิงง่วง"
+      ] },
+    // ---------- grammar ----------
+    { part: "grammar", lv: "h", ep: "will-in-time-clause",
+      q: "Before we ___ into the forest, the ranger will explain the safety rules.",
+      ch: ["walk", "will walk", "are going to walk", "walked"],
+      why: [
+        "โจทย์ถามกริยาหลังคำว่า Before\nหลัง before / when / after / until / as soon as\nใช้ปัจจุบัน แม้จะเป็นเรื่องพรุ่งนี้\nwe จึงใช้ walk",
+        "will walk เป็นอนาคต\nหลัง Before ห้ามใช้อนาคต\nใส่ will ได้แค่ฝั่ง the ranger will explain",
+        "are going to walk ก็เป็นอนาคตเหมือนกัน\nหลัง Before จึงใช้ไม่ได้",
+        "walked เป็นอดีต\nแต่ฝั่งหลังบอก will explain = ยังไม่เกิด"
+      ] },
+    { part: "grammar", lv: "m", ep: "question-tag-two-checks",
+      q: "You have packed your raincoat, ___?",
+      ch: ["haven't you", "have you", "didn't you", "aren't you"],
+      why: [
+        "โจทย์ถามคำถามท้ายประโยค (question tag)\nเช็ก 1: ประโยคหน้าเป็นบอกเล่า ท้ายต้องเป็นปฏิเสธ\nเช็ก 2: ใช้ตัวช่วยเดิม have\nได้ haven't you",
+        "have you ไม่เป็นปฏิเสธ\nผ่านเช็ก 2 แต่ไม่ผ่านเช็ก 1",
+        "didn't ใช้กับประโยคอดีตธรรมดา\nแต่ประโยคหน้าใช้ have packed",
+        "aren't ใช้กับประโยคที่มี are\nประโยคหน้าไม่มี are"
+      ] },
+    { part: "grammar", lv: "e", ep: null,
+      q: "The camp will start ___ 18 December.",
+      ch: ["on", "in", "at", "since"],
+      why: [
+        "โจทย์ถามคำบุพบทหน้าวันที่\nวันที่ หรือวันในสัปดาห์ ใช้ on\nเช่น on Monday, on 18 December",
+        "in ใช้กับเดือน ปี เช่น in December\nแต่ถ้ามีวันที่ด้วยต้องใช้ on",
+        "at ใช้กับเวลา เช่น at 8 o'clock",
+        "since = ตั้งแต่ (ใช้กับเรื่องที่เริ่มแล้วต่อเนื่องมา)\nค่ายยังไม่เริ่ม และใช้กับ will start ไม่ได้"
+      ] }
+  ]
+};
+
+// day: 2026-12-03
+DAYS['2026-12-03'] = {
+  theme: "เรื่องสั้น: มิ้นต์กับการประกวดสุนทรพจน์",
+  words: [
+    { w: "nervous", pos: "adj.", th: "ประหม่า กังวล ตื่นเต้น", ex: "I always feel nervous before a big test." },
+    { w: "confident", pos: "adj.", th: "มั่นใจ", ex: "Ken is confident that his team will win." },
+    { w: "improve", pos: "v.", th: "ทำให้ดีขึ้น / ดีขึ้น", ex: "You can improve your handwriting if you write slowly." },
+    { w: "advice", pos: "n.", th: "คำแนะนำ", ex: "The doctor's advice was to drink more water." },
+    { w: "encourage", pos: "v.", th: "ให้กำลังใจ สนับสนุนให้ทำ", ex: "My coach encourages me to try again when I fail." },
+    { w: "achieve", pos: "v.", th: "ทำได้สำเร็จ", ex: "She achieved her dream of becoming a pilot." }
+  ],
+  passage: {
+    title: "Mint's Big Speech",
+    text: "Mint felt nervous when her teacher chose her for the school's English speech contest. She had a soft voice, and she was afraid that people would laugh at her.\nHer grandmother gave her some advice. \"Practise in front of the mirror every evening,\" she said. \"Then practise in front of the family.\" For two weeks, Mint did exactly that. Her little brother clapped after every practice and encouraged her to speak louder. Slowly, her voice improved, and she began to feel more confident.\nOn the day of the contest, Mint's hands were shaking a little, but she took a deep breath and looked at her grandmother in the front row. She spoke slowly and clearly. She did not win first prize, but she came third. \"Third place is a great achievement for your first contest,\" said her teacher. Mint smiled. She was already planning to enter again next year."
+  },
+  items: [
+    // ---------- vocab ----------
+    { part: "vocab", lv: "e", ep: null,
+      q: "Tom was ___ before his first swimming race, so his hands felt cold and wet.",
+      ch: ["nervous", "generous", "famous", "delicious"],
+      why: [
+        "โจทย์ถามว่า ทอมรู้สึกอย่างไรก่อนแข่ง\nมือเย็นและเปียกเหงื่อ = อาการประหม่า\nnervous = ประหม่า กังวล",
+        "generous = ใจกว้าง ชอบให้\nลงท้าย -ous เหมือนกัน แต่ไม่ทำให้มือเย็น",
+        "famous = มีชื่อเสียง\nแข่งครั้งแรกยังไม่ดัง และไม่เกี่ยวกับมือเย็น",
+        "delicious = อร่อย\nใช้กับอาหาร ไม่ใช้กับคน"
+      ] },
+    { part: "vocab", lv: "m", ep: null,
+      q: "My teacher gave me some useful ___ about how to study for the test.",
+      ch: ["advice", "advise", "advices", "adviser"],
+      why: [
+        "โจทย์ถามคำนามหลัง some useful\nadvice (ลงท้าย -ce) = คำแนะนำ เป็นคำนาม\nนับไม่ได้ จึงไม่เติม s",
+        "advise (ลงท้าย -se) เป็นคำกริยา = แนะนำ\nวางหลัง some useful ไม่ได้",
+        "advice นับไม่ได้ จึงไม่มีรูป advices\nถ้าอยากนับ ใช้ a piece of advice",
+        "adviser = คนที่ให้คำแนะนำ (ที่ปรึกษา)\nครูให้คำแนะนำ ไม่ได้ให้คนมา"
+      ] },
+    { part: "vocab", lv: "m", ep: null,
+      q: "Practising every day gave her more ___, so she was not afraid to speak.",
+      ch: ["confidence", "confident", "confidently", "confide"],
+      why: [
+        "โจทย์ถามรูปคำ (word form)\nหลัง gave her more ต้องเป็นคำนาม (noun)\nconfidence = ความมั่นใจ",
+        "confident เป็นคำคุณศัพท์ = มั่นใจ\nใช้แบบ she was confident\nให้ (gave) เป็นของไม่ได้",
+        "confidently ลงท้าย -ly ใช้ขยายกริยา = อย่างมั่นใจ\nเช่น speak confidently",
+        "confide เป็นคำกริยา = บอกความลับ\nคนละความหมาย"
+      ] },
+    { part: "vocab", lv: "e", ep: null,
+      q: "My English has improved a lot since I started reading every night.\n\nThe word \"improved\" is closest in meaning to",
+      ch: ["got better", "got worse", "stayed the same", "got shorter"],
+      why: [
+        "โจทย์ถามความหมายของ improved\nอ่านหนังสือทุกคืน ภาษาอังกฤษก็เก่งขึ้น\nimprove = ดีขึ้น = get better",
+        "got worse = แย่ลง\nตรงข้ามกับ improved",
+        "stayed the same = เท่าเดิม\nแต่ประโยคบอก a lot = เปลี่ยนไปมาก",
+        "got shorter = สั้นลง\nใช้กับความยาว ไม่ใช่ความเก่ง"
+      ] },
+    { part: "vocab", lv: "e", ep: null,
+      q: "If you work hard every day, you can ___ your goals.",
+      ch: ["achieve", "receive", "believe", "arrive"],
+      why: [
+        "โจทย์ถามคำที่ไปกับ goals (เป้าหมาย)\nทำงานหนักทุกวัน ก็ทำเป้าหมายได้สำเร็จ\nachieve your goals = ทำได้ตามเป้าหมาย",
+        "receive = ได้รับ (ของที่คนอื่นให้)\nเป้าหมายไม่ใช่ของที่ใครส่งมาให้",
+        "believe = เชื่อ\nbelieve your goals ไม่มีความหมาย",
+        "arrive = มาถึง\nต้องใช้ arrive at ที่ไหน และใช้กับสถานที่"
+      ] },
+    // ---------- read ----------
+    { part: "read", lv: "e", ep: "reading-word-match-trap",
+      q: "What is the story mainly about?",
+      ch: ["Practice and help from her family made Mint braver.", "Mint won first prize in an English contest.", "Mint's grandmother was a famous speaker.", "Mint's little brother did not like her voice."],
+      why: [
+        "โจทย์ถามใจความหลัก (main idea)\nตอนแรกมิ้นต์กลัว\nพอซ้อมและมีครอบครัวช่วย ก็กล้าขึ้น\nนี่คือเรื่องทั้งหมด",
+        "มีคำ first prize ในเรื่อง\nแต่เรื่องบอก did not win first prize\nมิ้นต์ได้ที่ 3",
+        "คุณยายให้คำแนะนำ\nแต่เรื่องไม่ได้บอกว่าคุณยายมีชื่อเสียง",
+        "น้องชายปรบมือและให้กำลังใจ\nแปลว่าเขาสนับสนุน ไม่ใช่ไม่ชอบ"
+      ] },
+    { part: "read", lv: "m", ep: "reading-word-match-trap",
+      q: "Why did Mint feel nervous at first?",
+      ch: ["She worried that the audience might laugh at her.", "Her teacher laughed at her soft voice.", "She did not want to practise with her brother.", "Her grandmother could not come to the contest."],
+      why: [
+        "โจทย์ถามเหตุผลที่มิ้นต์ประหม่า\nเรื่องบอก she was afraid that people would laugh at her\nกลัวว่าคนจะหัวเราะเยาะ ข้อนี้พูดเรื่องเดียวกันด้วยคำอื่น",
+        "ยกคำ laugh กับ soft voice มาจากเรื่อง\nแต่ครูไม่ได้หัวเราะ มิ้นต์แค่กลัวว่าคนจะหัวเราะ",
+        "เรื่องไม่ได้บอกว่าไม่อยากซ้อมกับน้อง\nน้องชายช่วยเชียร์ทุกครั้ง",
+        "ผิด เพราะวันแข่งคุณยายนั่งแถวหน้า"
+      ] },
+    { part: "read", lv: "m", ep: "not-incorrect-scan",
+      q: "Which statement about Mint is NOT true?",
+      ch: ["She practised in front of the mirror for two months.", "She came third in the contest.", "Her hands shook a little on the day of the contest.", "She wants to enter the contest again."],
+      why: [
+        "โจทย์ถามข้อที่ไม่จริง (NOT true)\nเรื่องบอก For two weeks = 2 สัปดาห์\nไม่ใช่ 2 เดือน (months)\nข้อนี้ไม่จริง จึงตอบข้อนี้",
+        "จริง (she came third)\nจึงไม่ใช่คำตอบ",
+        "จริง (her hands were shaking a little)\nจึงไม่ใช่คำตอบ",
+        "จริง (planning to enter again next year)\nจึงไม่ใช่คำตอบ"
+      ] },
+    { part: "read", lv: "h", ep: null,
+      q: "In \"For two weeks, Mint did exactly that\", the word \"that\" refers to",
+      ch: ["practising in front of the mirror and her family", "laughing at people in the contest", "giving advice to her grandmother", "speaking in a soft voice"],
+      why: [
+        "โจทย์ถามว่า that หมายถึงอะไร\nย้อนไปดูประโยคก่อนหน้า: คุณยายบอกให้ซ้อมหน้ากระจก แล้วซ้อมต่อหน้าครอบครัว\nมิ้นต์ทำตามนั้น 2 สัปดาห์",
+        "มิ้นต์กลัวคนจะหัวเราะ\nเธอไม่ได้หัวเราะใครเลย",
+        "กลับด้าน\nคุณยายเป็นคนให้คำแนะนำมิ้นต์",
+        "เสียงเบาเป็นปัญหาที่มีอยู่ก่อน\nไม่ใช่สิ่งที่มิ้นต์ตั้งใจทำ 2 สัปดาห์"
+      ] },
+    // ---------- grammar ----------
+    { part: "grammar", lv: "h", ep: "reported-speech-shift",
+      q: "Last month, Mint said, \"I will practise in the hall tomorrow.\"\n\nLast month, Mint said that ___.",
+      ch: ["she would practise in the hall the next day", "she will practise in the hall tomorrow", "I would practise in the hall the next day", "she would practise in the hall tomorrow"],
+      why: [
+        "โจทย์ถามการเล่าคำพูดคนอื่น (reported speech)\nเปลี่ยน 3 จุด\n1. I เป็น she\n2. will เป็น would\n3. tomorrow เป็น the next day",
+        "คัดลอกคำพูดเดิมมาเลย\nเรื่องนี้เกิดเมื่อเดือนที่แล้ว จึงต้องเปลี่ยน will กับ tomorrow",
+        "เปลี่ยน will กับ tomorrow แล้ว\nแต่ลืมเปลี่ยน I เป็น she",
+        "เปลี่ยน I กับ will แล้ว\nแต่ลืมเปลี่ยน tomorrow เป็น the next day"
+      ] },
+    { part: "grammar", lv: "m", ep: "subject-verb-with-phrase",
+      q: "Find the mistake.\nEach of the students in the contest {1:have} to speak for three minutes, {2:and} the judges {3:listen} to every speech {4:carefully}.",
+      ch: ["1", "2", "3", "4"],
+      why: [
+        "โจทย์ให้หาส่วนที่ผิด\nส่วนที่ 1 ผิด\nปิดวลี of the students in the contest ไว้ก่อน\nประธานจริงคือ Each (แต่ละคน) = 1 คน\nต้องแก้เป็น has",
+        "ส่วนที่ 2 ถูก\nand เชื่อมสองเรื่องที่ไปด้วยกันได้",
+        "ส่วนที่ 3 ถูก\nthe judges มีหลายคน จึงใช้ listen ไม่เติม s",
+        "ส่วนที่ 4 ถูก\ncarefully ลงท้าย -ly ขยายกริยา listen"
+      ] },
+    { part: "grammar", lv: "e", ep: "adjective-for-adverb",
+      q: "After her speech, Mint answered the judges' questions ___.",
+      ch: ["politely", "polite", "politeness", "more polite"],
+      why: [
+        "โจทย์ถามคำที่ขยายกริยา answered\nตอบอย่างไร = อย่างสุภาพ\nขยายกริยาต้องลงท้าย -ly = politely",
+        "polite เป็นคำคุณศัพท์ (adjective)\nใช้ขยายคน เช่น a polite girl\nขยายกริยา answered ไม่ได้",
+        "politeness เป็นคำนาม = ความสุภาพ\nวางท้ายประโยคแบบนี้ไม่ได้",
+        "more polite ยังเป็นคำคุณศัพท์\nและไม่มีอะไรให้เปรียบเทียบ"
+      ] }
+  ]
+};
+
+// day: 2026-12-04
+DAYS['2026-12-04'] = {
+  theme: "วิธีลดขยะพลาสติก",
+  words: [
+    { w: "reduce", pos: "v.", th: "ลด ทำให้น้อยลง", ex: "Walking to school can reduce traffic on the roads." },
+    { w: "waste", pos: "n./v.", th: "ขยะ ของเสีย / ใช้อย่างสิ้นเปลือง", ex: "Playing games all night is a waste of time." },
+    { w: "avoid", pos: "v.", th: "หลีกเลี่ยง", ex: "Try to avoid the busy roads when you ride your bike." },
+    { w: "replace", pos: "v.", th: "เปลี่ยนเป็นอันใหม่ ใช้แทน", ex: "We need to replace the battery in this clock." },
+    { w: "habit", pos: "n.", th: "นิสัย ความเคยชิน", ex: "Reading before bed is a good habit." },
+    { w: "harmful", pos: "adj.", th: "เป็นอันตราย", ex: "Too much sun is harmful to your skin." }
+  ],
+  passage: {
+    title: "Five Easy Ways to Use Less Plastic",
+    text: "Plastic is useful, but it can be harmful to the environment. Many kinds of plastic take hundreds of years to break down, and a lot of plastic waste ends up in rivers and the sea. Sea turtles sometimes eat plastic bags because the bags look like jellyfish. Here are five easy ways to reduce plastic waste at home and at school.\n1. Carry a cloth bag. Since 2020, many big shops in Thailand have stopped giving out free plastic bags.\n2. Replace plastic bottles with a water bottle that you can fill again.\n3. Say \"No straw, please\" when you buy a drink.\n4. Avoid buying snacks in lots of small packets. Choose one big packet instead.\n5. Sort your rubbish so that clean bottles and cans can be recycled.\nChanging a habit takes time. Start with one idea this week, and add another one next week."
+  },
+  items: [
+    // ---------- vocab ----------
+    { part: "vocab", lv: "e", ep: null,
+      q: "Don't ___ water. Turn off the tap while you brush your teeth.",
+      ch: ["waste", "waist", "save", "wait"],
+      why: [
+        "โจทย์ถามว่า อย่าทำอะไรกับน้ำ\nปิดก๊อกตอนแปรงฟัน = ไม่ใช้น้ำทิ้งเปล่า ๆ\nwaste = ใช้อย่างสิ้นเปลือง",
+        "waist = เอว\nออกเสียงเหมือน waste แต่เป็นส่วนของร่างกาย",
+        "save = ประหยัด\nDon't save water = อย่าประหยัดน้ำ\nขัดกับประโยคหลังที่ให้ปิดก๊อก",
+        "wait = รอ\nwait water ไม่มีความหมาย"
+      ] },
+    { part: "vocab", lv: "m", ep: null,
+      q: "You should ___ eating too many sweets because they are bad for your teeth.",
+      ch: ["avoid", "enjoy", "keep", "start"],
+      why: [
+        "โจทย์ถามว่า ควรทำอย่างไรกับขนมหวาน\nประโยคบอกว่าขนมหวานไม่ดีกับฟัน\nจึงควรหลีกเลี่ยง = avoid",
+        "enjoy eating = ชอบกิน\nขัดกับเหตุผลว่ามันไม่ดีกับฟัน",
+        "keep eating = กินต่อไปเรื่อย ๆ\nขัดกับเหตุผลว่ามันไม่ดีกับฟัน",
+        "start eating = เริ่มกิน\nขัดกับเหตุผลว่ามันไม่ดีกับฟัน"
+      ] },
+    { part: "vocab", lv: "e", ep: null,
+      q: "Smoking is ___ to your health, so stay away from cigarettes.",
+      ch: ["harmful", "harmless", "harm", "harmed"],
+      why: [
+        "โจทย์ถามรูปคำ (word form)\nหลัง is ต้องเป็นคำคุณศัพท์ (adjective)\nharm + -ful = harmful (เป็นอันตราย)",
+        "harmless = ไม่มีอันตราย (-less = ไม่มี)\nตรงข้าม และขัดกับ stay away",
+        "harm เป็นคำนามหรือกริยา = อันตราย ทำร้าย\nis harm to your health ไม่ถูก",
+        "harmed = ถูกทำร้าย\nบุหรี่ไม่ได้ถูกทำร้าย บุหรี่เป็นตัวทำร้าย"
+      ] },
+    { part: "vocab", lv: "e", ep: null,
+      q: "The shop ___ the price of the shoes from 1,000 baht to 700 baht.",
+      ch: ["reduced", "raised", "produced", "increased"],
+      why: [
+        "โจทย์ถามว่า ร้านทำอะไรกับราคา\nจาก 1,000 บาท เหลือ 700 บาท = ลดลง\nreduce = ลด",
+        "raised = ขึ้นราคา\nแต่ราคาลดลง",
+        "produced = ผลิต\nหน้าตาคล้าย reduced แต่ราคาผลิตไม่ได้",
+        "increased = เพิ่มขึ้น\nแต่ 700 น้อยกว่า 1,000"
+      ] },
+    { part: "vocab", lv: "m", ep: null,
+      q: "The old light bulb stopped working, so Dad ___ it with a new one.",
+      ch: ["replaced", "repeated", "returned", "removed"],
+      why: [
+        "โจทย์ถามว่า พ่อทำอะไรกับหลอดไฟเก่า\nเอาอันใหม่มาใส่แทน = replace ของเก่า with ของใหม่",
+        "repeated = ทำซ้ำ\nทำซ้ำหลอดไฟไม่ได้",
+        "returned = เอาไปคืน\nใช้กับ with a new one ไม่ได้",
+        "removed = ถอดออก\nถอดออกได้ แต่ removed it with a new one ไม่มีความหมาย"
+      ] },
+    // ---------- read ----------
+    { part: "read", lv: "e", ep: "reading-word-match-trap",
+      q: "Why was this text written?",
+      ch: ["to give tips for using less plastic", "to explain how sea turtles catch jellyfish", "to sell cloth bags to students", "to tell the history of plastic in Thailand"],
+      why: [
+        "โจทย์ถามว่า เรื่องนี้เขียนมาเพื่ออะไร (purpose)\nเรื่องมี 5 ข้อแนะนำให้ใช้พลาสติกน้อยลง\nจึงเป็นการให้คำแนะนำ (tips)",
+        "เต่ากับแมงกะพรุนมีแค่ประโยคเดียว\nเรื่องไม่ได้อธิบายวิธีจับแมงกะพรุน",
+        "มีคำ cloth bag ในเรื่อง\nแต่เป็นคำแนะนำให้พกถุงผ้า ไม่ได้ขายถุง",
+        "ปี 2020 เป็นรายละเอียดเล็ก ๆ\nเรื่องไม่ได้เล่าประวัติพลาสติก"
+      ] },
+    { part: "read", lv: "m", ep: "reading-word-match-trap",
+      q: "According to the text, why do sea turtles sometimes eat plastic bags?",
+      ch: ["They think the bags are jellyfish.", "The bags taste like jellyfish.", "Jellyfish hide inside the plastic bags.", "There is no other food in the sea."],
+      why: [
+        "โจทย์ถามเหตุผล (why)\nเรื่องบอก the bags look like jellyfish\nถุงหน้าตาเหมือนแมงกะพรุน เต่าเลยคิดว่าเป็นอาหาร",
+        "ยกคำ jellyfish มา แต่เปลี่ยน look เป็น taste\nเรื่องบอกว่าหน้าตาเหมือน ไม่ได้บอกว่ารสเหมือน",
+        "ยกคำ jellyfish กับ plastic bags มา\nแต่เรื่องไม่ได้บอกว่าแมงกะพรุนซ่อนในถุง",
+        "เรื่องไม่ได้พูดว่าทะเลไม่มีอาหารอื่น"
+      ] },
+    { part: "read", lv: "m", ep: "not-incorrect-scan",
+      q: "Which tip is NOT in the text?",
+      ch: ["Use paper cups instead of plastic ones.", "Take your own bag when you go shopping.", "Use a bottle that you can fill again.", "Do not take a straw with your drink."],
+      why: [
+        "โจทย์ถามข้อที่ไม่มีในเรื่อง (NOT)\nเรื่องไม่ได้พูดถึงแก้วกระดาษเลย\nมีคำ instead ในเรื่องก็จริง แต่เป็นเรื่องขนมห่อใหญ่",
+        "มีในเรื่อง ข้อ 1 Carry a cloth bag\nจึงไม่ใช่คำตอบ",
+        "มีในเรื่อง ข้อ 2 a water bottle that you can fill again\nจึงไม่ใช่คำตอบ",
+        "มีในเรื่อง ข้อ 3 No straw, please\nจึงไม่ใช่คำตอบ"
+      ] },
+    { part: "read", lv: "h", ep: null,
+      q: "In \"Many kinds of plastic take hundreds of years to break down\", the phrase \"break down\" means",
+      ch: ["to slowly fall apart into tiny pieces", "to stop working, like an old car", "to fall down from a high place", "to become harder and stronger"],
+      why: [
+        "โจทย์ถามความหมายของ break down ในประโยคนี้\nพลาสติกใช้เวลาหลายร้อยปีกว่าจะ\nค่อย ๆ แตกเป็นชิ้นเล็ก ๆ แล้วหายไป (ย่อยสลาย)",
+        "break down แปลว่ารถเสียได้ด้วย\nแต่พลาสติกไม่ใช่เครื่องจักร ความหมายนี้ไม่เข้ากับประโยค",
+        "มีคำ down แต่ไม่ได้แปลว่าตกลงมา",
+        "ตรงข้าม\nการย่อยสลายทำให้พลาสติกหายไป ไม่ใช่แข็งขึ้น"
+      ] },
+    // ---------- grammar ----------
+    { part: "grammar", lv: "h", ep: "conditional-pairing",
+      q: "If everyone ___ a cloth bag, we will use far fewer plastic bags.",
+      ch: ["brings", "will bring", "bring", "brought"],
+      why: [
+        "โจทย์ถามกริยาหลัง If\nเช็ก 1: ฝั่งหลังใช้ will use\nฝั่ง If จึงใช้ปัจจุบัน\nเช็ก 2: everyone = ทุกคน แต่นับเป็น 1 เหมือน he\nจึงเติม s เป็น brings",
+        "will bring เป็นอนาคต\nหลัง If ห้ามใช้ will\nใส่ will ได้แค่ฝั่ง we will use",
+        "bring ไม่เติม s\neveryone ใช้เหมือนประธานคนเดียว จึงต้องเป็น brings",
+        "brought เป็นอดีต\nใช้คู่กับ would ไม่ใช่ will"
+      ] },
+    { part: "grammar", lv: "m", ep: "question-tag-two-checks",
+      q: "Plastic bottles can be recycled, ___?",
+      ch: ["can't they", "can they", "aren't they", "don't they"],
+      why: [
+        "โจทย์ถามคำถามท้ายประโยค (question tag)\nเช็ก 1: ประโยคหน้าเป็นบอกเล่า ท้ายต้องเป็นปฏิเสธ\nเช็ก 2: ใช้ตัวช่วยเดิม can\nได้ can't they",
+        "can they ไม่เป็นปฏิเสธ\nผ่านเช็ก 2 แต่ไม่ผ่านเช็ก 1",
+        "aren't ใช้กับประโยคที่มี are\nประโยคหน้าใช้ can ไม่ใช่ are",
+        "don't ใช้กับประโยคที่ไม่มีตัวช่วย\nประโยคหน้ามี can อยู่แล้ว"
+      ] },
+    { part: "grammar", lv: "e", ep: null,
+      q: "Paper bags break down faster than plastic bags. ___, making paper bags uses a lot of water and energy.",
+      ch: ["However", "Because", "So", "Although"],
+      why: [
+        "โจทย์ถามคำเชื่อม\nประโยคแรก: ข้อดีของถุงกระดาษ\nประโยคหลัง: ข้อเสียของถุงกระดาษ\nสองเรื่องขัดกัน และมีจุลภาค (,) ตามหลัง จึงใช้ However (อย่างไรก็ตาม)",
+        "Because = เพราะว่า\nประโยคหลังไม่ใช่เหตุผลของประโยคแรก\nและ Because ไม่ตามด้วยจุลภาคแบบนี้",
+        "So = ดังนั้น\nการใช้น้ำมากไม่ได้เป็นผลของการย่อยสลายเร็ว",
+        "Although แปลว่าถึงแม้ เหมือนจะขัดกัน\nแต่ต้องตามด้วยประโยคทันที ห้ามมีจุลภาคต่อท้ายแบบนี้"
+      ] }
+  ]
+};
+
+
+</script>
+<script>
+(function () {
+try { if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); if (Telegram.WebApp.disableVerticalSwipes) Telegram.WebApp.disableVerticalSwipes(); } } catch (e) { }
+
+const $ = id => document.getElementById(id);
+const KEYS = ['ก', 'ข', 'ค', 'ง'];
+const PART = { vocab: ['คำศัพท์', 'p-vocab'], read: ['อ่านบทความ', 'p-read'], grammar: ['ไวยากรณ์', 'p-grammar'] };
+const WD = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+};
+
+// วันที่ปัจจุบันตามเวลาไทย (YYYY-MM-DD)
+function todayKey() {
+  const t = new Date(Date.now() + 7 * 3600 * 1000);
+  return t.toISOString().slice(0, 10);
+}
+function thaiDate(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const mon = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][m - 1];
+  return { wd: WD[dt.getUTCDay()], d: d, mon: mon, full: 'วัน' + WD[dt.getUTCDay()] + 'ที่ ' + d + ' ' + mon };
+}
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+// ข้อหาที่ผิด: {1:ข้อความ} → ขีดเส้นใต้ + เลข
+function fmtQ(s) { return esc(s).replace(/\{(\d):([^}]*)\}/g, '<u><b>$1</b>$2</u>'); }
+function show(id) { ['home', 'words', 'quiz', 'result'].forEach(x => $(x).classList.toggle('hidden', x !== id)); window.scrollTo(0, 0); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mmss(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+
+// ---------- หน้าแรก ----------
+function renderHome() {
+  const today = todayKey();
+  const keys = Object.keys(DAYS).sort();
+  const list = $('dayList'); list.innerHTML = '';
+  let todayKeyAvail = null;
+  keys.forEach(k => {
+    const td = thaiDate(k);
+    const locked = k > today;
+    const best = store.get('dq:' + k);
+    const b = document.createElement('button');
+    b.className = 'day' + (locked ? ' lock' : '') + (k === today ? ' cur' : '');
+    b.innerHTML = '<small>' + td.wd + '</small>' + td.d + ' ' + td.mon +
+      (best ? '<span class="s">' + best.ok + '/' + best.n + '</span>' : (locked ? '<small>🔒</small>' : '<small>ยังไม่ทำ</small>'));
+    if (!locked) b.onclick = () => openDay(k);
+    list.appendChild(b);
+    if (!locked) todayKeyAvail = k;
+  });
+  const box = $('todayBox');
+  if (DAYS[today]) {
+    const best = store.get('dq:' + today);
+    box.innerHTML = '<div class="card today"><div class="d">วันนี้ · ' + thaiDate(today).full + '</div>' +
+      '<div>' + esc(DAYS[today].theme) + '</div>' +
+      (best ? '<div>ทำแล้ว ได้ ' + best.ok + '/' + best.n + ' 👍</div>' : '') +
+      '<button class="big" id="goToday">' + (best ? 'ทำอีกรอบ (ฝึก)' : 'เริ่ม quiz วันนี้ ▶') + '</button></div>';
+    $('goToday').onclick = () => openDay(today);
+  } else if (todayKeyAvail) {
+    box.innerHTML = '<div class="card">วันนี้ไม่มี quiz ใหม่<br>ทำวันที่ยังไม่ได้ทำ หรือฝึกวันเก่าอีกรอบได้นะ</div>';
+  } else {
+    box.innerHTML = '<div class="card">quiz วันแรกเริ่ม <b>วันอังคารที่ 1 ธ.ค.</b><br>รอก่อนนะ 😊</div>';
+  }
+  show('home');
+}
+
+// ---------- คำศัพท์ประจำวัน ----------
+let cur = null;
+function openDay(k) {
+  const d = DAYS[k]; cur = { key: k, day: d };
+  $('wTitle').textContent = '📖 คำศัพท์วัน' + thaiDate(k).wd + 'ที่ ' + thaiDate(k).d + ' ' + thaiDate(k).mon;
+  $('wList').innerHTML = d.words.map(w =>
+    '<div class="word"><b>' + esc(w.w) + ' <span class="pos">' + esc(w.pos || '') + '</span></b>' +
+    '<div>' + esc(w.th) + '<span class="ex">' + esc(w.ex) + '</span></div></div>').join('');
+  show('words');
+}
+
+// ---------- ทำข้อสอบ ----------
+let run = null, timer = null;
+function startRun(items, practice) {
+  run = { items: items, i: 0, ok: 0, start: Date.now(), log: [], practice: practice };
+  clearInterval(timer);
+  timer = setInterval(() => { $('hTime').textContent = mmss(Math.round((Date.now() - run.start) / 1000)); }, 1000);
+  $('hTime').textContent = '0:00';
+  renderItem();
+  show('quiz');
+}
+function renderItem() {
+  const it = run.items[run.i], n = run.items.length;
+  $('hNo').textContent = (run.i + 1) + '/' + n;
+  $('hOk').textContent = run.ok;
+  $('hBar').style.width = (100 * run.i / n) + '%';
+  const p = PART[it.part] || ['', ''];
+  $('qPart').textContent = p[0]; $('qPart').className = 'part ' + p[1];
+  const psg = $('qPsg');
+  if (it.part === 'read') {
+    const P = cur.day.passage;
+    psg.innerHTML = '<span class="t">' + esc(P.title) + '</span>' + esc(P.text);
+    psg.classList.remove('hidden');
+  } else psg.classList.add('hidden');
+  $('qText').innerHTML = fmtQ(it.q);
+  const order = shuffle([0, 1, 2, 3]);
+  const box = $('qChoices'); box.innerHTML = '';
+  order.forEach((ci, pos) => {
+    const b = document.createElement('button');
+    b.className = 'ch'; b.dataset.ci = ci;
+    b.innerHTML = '<span class="k">' + KEYS[pos] + '.</span> ' + fmtQ(it.ch[ci]);
+    b.onclick = () => pick(ci, order);
+    box.appendChild(b);
+  });
+  $('qWhy').innerHTML = '';
+  $('nextBtn').classList.add('hidden');
+}
+function pick(ci, order) {
+  const it = run.items[run.i];
+  const right = ci === 0;
+  if (right) run.ok++;
+  run.log.push({ it: it, pick: ci, right: right });
+  $('hOk').textContent = run.ok;
+  [...$('qChoices').children].forEach(b => {
+    const c = +b.dataset.ci; b.disabled = true;
+    if (c === 0) b.classList.add('ok'); else if (c === ci) b.classList.add('bad');
+  });
+  const posOf = c => KEYS[order.indexOf(c)];
+  let html = '';
+  if (right) {
+    html = '<div class="why ok"><b>✅ ถูกต้อง เก่งมาก!</b>' + esc(it.why[0]) + '</div>';
+  } else {
+    html = '<div class="why bad"><b>❌ ข้อ ' + posOf(ci) + ' ยังไม่ใช่</b>' + esc(it.why[ci]) + '</div>' +
+      '<div class="why ok"><b>✅ คำตอบที่ถูกคือ ข้อ ' + posOf(0) + '</b>' + esc(it.why[0]) + '</div>';
+  }
+  $('qWhy').innerHTML = html;
+  const nb = $('nextBtn');
+  nb.textContent = run.i + 1 < run.items.length ? 'ข้อต่อไป ▶' : 'ดูผล 🎉';
+  nb.classList.remove('hidden');
+  nb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('nextBtn').onclick = () => { run.i++; if (run.i < run.items.length) renderItem(); else finish(); };
+
+// ---------- ผลลัพธ์ ----------
+function finish() {
+  clearInterval(timer);
+  const sec = Math.round((Date.now() - run.start) / 1000);
+  const n = run.items.length, ok = run.ok;
+  const by = { vocab: [0, 0], read: [0, 0], grammar: [0, 0] };
+  run.log.forEach(l => { const b = by[l.it.part]; if (b) { b[1]++; if (l.right) b[0]++; } });
+  const td = thaiDate(cur.key);
+  $('rTitle').textContent = (run.practice ? '🔁 ฝึกข้อที่พลาด · ' : '🏁 Quiz ') + td.d + ' ' + td.mon;
+  $('rScore').textContent = ok + '/' + n;
+  const pct = ok / n;
+  $('rCheer').textContent = pct >= 0.8 ? 'เยี่ยมมาก! 🎉' : pct >= 0.5 ? 'ดีขึ้นเรื่อย ๆ สู้ต่อ 💪' : 'ข้อที่พลาด = สิ่งที่ได้เรียนวันนี้ 👍';
+  $('rV').textContent = by.vocab[0] + '/' + by.vocab[1];
+  $('rR').textContent = by.read[0] + '/' + by.read[1];
+  $('rG').textContent = by.grammar[0] + '/' + by.grammar[1];
+  $('rTime').textContent = mmss(sec);
+  // เก็บผลรอบแรกเท่านั้น (รอบแรก = ผลวัดจริง)
+  if (!run.practice && !store.get('dq:' + cur.key)) {
+    store.set('dq:' + cur.key, { ok: ok, n: n, sec: sec, at: Date.now() });
+  }
+  $('rSnap').classList.toggle('hidden', !!run.practice);
+  const miss = run.log.filter(l => !l.right);
+  $('rMissBox').classList.toggle('hidden', miss.length === 0);
+  $('rMiss').innerHTML = miss.map(l => {
+    const idx = cur.day.items.indexOf(l.it) + 1;
+    return '<div class="miss">ข้อ ' + idx + ' · ' + (PART[l.it.part] || [''])[0] + '<br>' +
+      'คำตอบที่ถูก: <span class="a">' + fmtQ(l.it.ch[0]) + '</span></div>';
+  }).join('');
+  const rb = $('retryBtn');
+  rb.classList.toggle('hidden', miss.length === 0);
+  rb.onclick = () => startRun(miss.map(l => l.it), true);
+  show('result');
+}
+
+$('startBtn').onclick = () => startRun(cur.day.items.slice(), false);
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { clearInterval(timer); renderHome(); });
+renderHome();
+})();
+</script>
+</body>
+</html>
